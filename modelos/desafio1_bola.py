@@ -7,7 +7,7 @@ DIAMETRO_BOLA = 0.14      # metros
 ALTURA_CAMERA = 0.45      # metros (valor do enunciado)
 LIMITE_PERTO = 0.5        # metros (perto ate 0,5 m)
 LIMITE_CENTRO_GRAUS = 10.0
-ESPERA = 20               # quadros sem deteccao antes de declarar bola perdida
+ESPERA = 3               # quadros sem deteccao antes de declarar bola perdida
 
 # distancia focal em pixels
 F = (LARGURA / 2) / math.tan(math.radians(FOV_GRAUS / 2))
