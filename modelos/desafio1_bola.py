@@ -1,43 +1,52 @@
-"""Desafio 1 - Interpretador da bola.
-
-Ponto de partida: a regra que o robô usa hoje (ball_interpreter.py da EDROM).
-Melhore como achar melhor. Não mude o nome da classe nem o formato da saída.
-"""
+"""Desafio 1 - Interpretador da bola (versao 1: geometria da camera)."""
+import math
 
 LARGURA, ALTURA = 640, 480
+FOV_GRAUS = 70.0          # abertura horizontal da camera
+DIAMETRO_BOLA = 0.14      # metros
+ALTURA_CAMERA = 0.44      # metros (estimativa a partir dos dados)
+LIMITE_PERTO = 0.5        # metros (perto_real = 1 ate 0,5 m)
+LIMITE_CENTRO_GRAUS = 10.0
+
+# distancia focal em pixels
+F = (LARGURA / 2) / math.tan(math.radians(FOV_GRAUS / 2))
 
 
 class InterpretadorBola:
     def __init__(self):
         self.bola_vista = False
-        self.lado = 'centro'          # último lado em que a bola foi vista
+        self.lado = 'centro'
         self.perto = False
+        self.distancia = None
         self.quadros_sem_bola = 0
 
     def processar(self, t, deteccao, x_min, y_min, x_max, y_max):
-        """Recebe um quadro do detector e devolve a interpretação.
-
-        Entrada: t (s), deteccao (1 se o detector achou a bola), caixa em pixels (NaN se não achou).
-        Saída: dict com bola_vista (bool), lado ('esquerda'/'centro'/'direita'),
-               perto (bool) e distancia_m (float, ou None se a bola não estiver vista).
-        """
         if deteccao:
             self.bola_vista = True
             self.quadros_sem_bola = 0
+
+            # Lado: posicao horizontal vira um angulo
             x = (x_min + x_max) / 2
-            area = (x_max - x_min) * (y_max - y_min)
-            if x < 0.4 * LARGURA:
+            angulo = math.degrees(math.atan((x - LARGURA / 2) / F))
+            if angulo < -LIMITE_CENTRO_GRAUS:
                 self.lado = 'esquerda'
-            elif x > 0.6 * LARGURA:
+            elif angulo > LIMITE_CENTRO_GRAUS:
                 self.lado = 'direita'
             else:
                 self.lado = 'centro'
-            self.perto = area > 40 * 40
+
+            # Distancia: tamanho aparente da bola (media de largura e altura)
+            tamanho_px = ((x_max - x_min) + (y_max - y_min)) / 2
+            reta = F * DIAMETRO_BOLA / tamanho_px
+            self.distancia = math.sqrt(max(reta ** 2 - ALTURA_CAMERA ** 2, 0.0))
+            self.perto = self.distancia <= LIMITE_PERTO
         else:
             self.quadros_sem_bola += 1
             if self.quadros_sem_bola > 20:
                 self.bola_vista = False
                 self.perto = False
+                self.distancia = None
 
         return {'bola_vista': self.bola_vista, 'lado': self.lado,
-                'perto': self.perto, 'distancia_m': None}
+                'perto': self.perto,
+                'distancia_m': self.distancia if self.bola_vista else None}
