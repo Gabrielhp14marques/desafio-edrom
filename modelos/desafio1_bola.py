@@ -4,7 +4,7 @@ import math
 LARGURA, ALTURA = 640, 480
 FOV_GRAUS = 70.0          # abertura horizontal da camera
 DIAMETRO_BOLA = 0.14      # metros
-ALTURA_CAMERA = 0.44      # metros (estimativa a partir dos dados)
+ALTURA_CAMERA = 0.45      # metros 
 LIMITE_PERTO = 0.5        # metros (perto_real = 1 ate 0,5 m)
 LIMITE_CENTRO_GRAUS = 10.0
 
@@ -21,7 +21,8 @@ class InterpretadorBola:
         self.quadros_sem_bola = 0
 
     def processar(self, t, deteccao, x_min, y_min, x_max, y_max):
-        if deteccao:
+        caixa_valida = (deteccao and x_max <= LARGURA and y_max <= ALTURA)
+        if caixa_valida:
             self.bola_vista = True
             self.quadros_sem_bola = 0
 
