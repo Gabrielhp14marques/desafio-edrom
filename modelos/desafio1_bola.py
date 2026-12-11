@@ -4,9 +4,10 @@ import math
 LARGURA, ALTURA = 640, 480
 FOV_GRAUS = 70.0          # abertura horizontal da camera
 DIAMETRO_BOLA = 0.14      # metros
-ALTURA_CAMERA = 0.45      # metros 
-LIMITE_PERTO = 0.5        # metros (perto_real = 1 ate 0,5 m)
+ALTURA_CAMERA = 0.45      # metros (valor do enunciado)
+LIMITE_PERTO = 0.5        # metros (perto ate 0,5 m)
 LIMITE_CENTRO_GRAUS = 10.0
+ESPERA = 20               # quadros sem deteccao antes de declarar bola perdida
 
 # distancia focal em pixels
 F = (LARGURA / 2) / math.tan(math.radians(FOV_GRAUS / 2))
@@ -21,8 +22,7 @@ class InterpretadorBola:
         self.quadros_sem_bola = 0
 
     def processar(self, t, deteccao, x_min, y_min, x_max, y_max):
-        caixa_valida = (deteccao and x_max <= LARGURA and y_max <= ALTURA)
-        if caixa_valida:
+        if deteccao:
             self.bola_vista = True
             self.quadros_sem_bola = 0
 
@@ -43,7 +43,7 @@ class InterpretadorBola:
             self.perto = self.distancia <= LIMITE_PERTO
         else:
             self.quadros_sem_bola += 1
-            if self.quadros_sem_bola > 20:
+            if self.quadros_sem_bola > ESPERA:
                 self.bola_vista = False
                 self.perto = False
                 self.distancia = None
