@@ -1,4 +1,4 @@
-"""Desafio 1 - Interpretador da bola (versao 1: geometria da camera)."""
+"""Desafio 1 - Interpretador da bola (versao 3: geometria da camera, espera curta e protecao de entrada)."""
 import math
 
 LARGURA, ALTURA = 640, 480
@@ -7,10 +7,18 @@ DIAMETRO_BOLA = 0.14      # metros
 ALTURA_CAMERA = 0.45      # metros (valor do enunciado)
 LIMITE_PERTO = 0.5        # metros (perto ate 0,5 m)
 LIMITE_CENTRO_GRAUS = 10.0
-ESPERA = 3               # quadros sem deteccao antes de declarar bola perdida
+ESPERA = 3                # quadros sem deteccao antes de declarar bola perdida
 
 # distancia focal em pixels
 F = (LARGURA / 2) / math.tan(math.radians(FOV_GRAUS / 2))
+
+
+def _caixa_utilizavel(x_min, y_min, x_max, y_max):
+    """False se a caixa nao permite calcular nada (vazia, NaN ou sem tamanho)."""
+    valores = (x_min, y_min, x_max, y_max)
+    if any(v is None or v != v for v in valores):      # None ou NaN
+        return False
+    return (x_max - x_min) > 0 and (y_max - y_min) > 0
 
 
 class InterpretadorBola:
@@ -22,7 +30,10 @@ class InterpretadorBola:
         self.quadros_sem_bola = 0
 
     def processar(self, t, deteccao, x_min, y_min, x_max, y_max):
-        if deteccao:
+        # Uma "deteccao" com caixa inutilizavel conta como falha do detector
+        usar = bool(deteccao) and _caixa_utilizavel(x_min, y_min, x_max, y_max)
+
+        if usar:
             self.bola_vista = True
             self.quadros_sem_bola = 0
 

@@ -3,6 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, "modelos")
+sys.path.insert(0, "referencia")
 import desafio2_queda_kit as m
 df = pd.read_csv("dados/queda.csv")
 valores = [1, 2, 3, 5, 8, 10, 15, 20, 25, 30]

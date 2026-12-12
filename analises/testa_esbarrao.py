@@ -2,6 +2,7 @@ import sys
 import pandas as pd
 
 sys.path.insert(0, "modelos")
+sys.path.insert(0, "referencia")
 import desafio2_queda_kit as m
 
 df0 = pd.read_csv("dados/queda.csv")

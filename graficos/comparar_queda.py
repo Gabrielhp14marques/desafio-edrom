@@ -3,6 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, "modelos")
+sys.path.insert(0, "referencia")
 import desafio2_queda_kit as kit      # regra do kit (copia, usa AMOSTRAS)
 import desafio2_queda as novo         # regra por angulo (usa o valor de PERSISTENCIA do arquivo)
 
