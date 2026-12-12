@@ -81,7 +81,7 @@ curva_kit, curva_ang = [], []
 for am in [1, 5, 10, 20, 30]:
     kit.AMOSTRAS = am
     curva_kit.append((am,) + linha(f"kit, amostras={am}", kit))
-novo.AMOSTRAS = 3
+novo.PERSISTENCIA = 0.06
 for lim in [30, 40, 45, 50, 55, 60]:
     novo.LIMITE_ANGULO = lim
     curva_ang.append((lim,) + linha(f"angulo, limite={lim}", novo))
