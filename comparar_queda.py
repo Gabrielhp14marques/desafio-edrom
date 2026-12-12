@@ -3,8 +3,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, "modelos")
-import desafio2_queda_kit as kit      # regra do kit (copia)
-import desafio2_queda as novo         # regra por angulo de inclinacao
+import desafio2_queda_kit as kit      # regra do kit (copia, usa AMOSTRAS)
+import desafio2_queda as novo         # regra por angulo (usa o valor de PERSISTENCIA do arquivo)
 
 df0 = pd.read_csv("dados/queda.csv")
 COLS = ["t", "ax", "ay", "az", "gx", "gy", "gz"]
@@ -81,13 +81,13 @@ curva_kit, curva_ang = [], []
 for am in [1, 5, 10, 20, 30]:
     kit.AMOSTRAS = am
     curva_kit.append((am,) + linha(f"kit, amostras={am}", kit))
-novo.PERSISTENCIA = 0.06
 for lim in [30, 40, 45, 50, 55, 60]:
     novo.LIMITE_ANGULO = lim
     curva_ang.append((lim,) + linha(f"angulo, limite={lim}", novo))
 
 plt.plot([c[2] for c in curva_kit], [c[1] for c in curva_kit], "o-", label="kit (varia AMOSTRAS)")
-plt.plot([c[2] for c in curva_ang], [c[1] for c in curva_ang], "s-", label="angulo (varia o limite, amostras=3)")
+plt.plot([c[2] for c in curva_ang], [c[1] for c in curva_ang], "s-",
+         label=f"angulo (varia o limite, persistencia {novo.PERSISTENCIA} s)")
 for c in curva_kit:
     plt.annotate(str(c[0]), (c[2], c[1]), textcoords="offset points", xytext=(4, 4), fontsize=8)
 for c in curva_ang:
