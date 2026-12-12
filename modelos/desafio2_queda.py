@@ -2,7 +2,7 @@
 import math
 
 LIMITE_ANGULO = 60.0   # graus de inclinacao para ENTRAR em queda (definicao do enunciado)
-LIMITE_SAIDA = 60.0    # graus para SAIR da queda (igual ao de entrada = sem histerese)
+LIMITE_SAIDA = 20.0    # graus para SAIR da queda (igual ao de entrada = sem histerese)
 AMOSTRAS = 3           # leituras seguidas acima do limite (valor provisorio)
 
 
