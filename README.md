@@ -2,9 +2,11 @@
 
 
 
-Estado: Desafio 1 feito. Desafios 2 a 5: \[PREENCHER].
+Estado: Desafios feitos: 2\\5.
 
 
+
+DESAFIO 1 --------------------------------------------------------------------------------------------------------------------------------
 
 Como rodar:
 
@@ -21,16 +23,6 @@ Codigo em modelos/, graficos em graficos/. Scripts de analise na raiz:
 explorar.py, investigar.py, investigar2.py, grafico\_desafio1.py e
 
 testa\_espera.py.
-
-
-
-
-
-\# DESAFIO 1: INTERPRETADOR DA BOLA
-
-
-
-Nivel atingido: \[PREENCHER]
 
 
 
@@ -191,4 +183,144 @@ Usei o Claude do inicio ao fim (nao tinha experiencia com Git e programacao).
 \- O detector perde cerca de 5% dos quadros com a bola visivel (729
 
 &#x20; deteccoes em 767).
+
+
+
+DESAFIO 2 --------------------------------------------------------------------------------------------------------------------------------
+
+
+
+Como rodar:
+
+
+
+&#x20;   pip install -r requirements.txt
+
+&#x20;   python conferir.py 2
+
+
+
+Resultado (antes e depois):
+
+
+
+&#x20;   Versao            acerto   quedas                   atraso    alarmes falsos
+
+&#x20;   Kit (baseline)     93,6%   6/6 (lado errado em 1)   +0,26 s   0
+
+&#x20;   Final              95,5%   6/6 (lado errado em 1)   +0,10 s   0
+
+
+
+O que mudei (3 decisoes):
+
+
+
+1\. Angulo de inclinacao no lugar de "|ax| > 6 m/s2".
+
+&#x20;  O kit so olha ax e exige 20 leituras seguidas (0,4 s): o atraso vem dessa
+
+&#x20;  espera (cai 0,02 s por amostra a menos), mas menos amostras fazem um
+
+&#x20;  esbarrao virar "queda". Um tombo faz az cair para perto de zero; um esbarrao
+
+&#x20;  curto, nao. Uso atan2(-ax, az): entra em queda acima de 60 graus
+
+&#x20;  (definicao do enunciado).
+
+
+
+2\. Histerese: entra em queda a 60 graus, sai a 20 graus.
+
+&#x20;  O rotulo so termina quando o robo acaba de levantar (angulo de 5 a 23 graus
+
+&#x20;  no fim das quedas). Sair aos 60 deixava o acerto em 93,1%; saindo aos 20,
+
+&#x20;  95,6%. Escolhi 20 e nao 5 (96,6%) porque o robo pode terminar de levantar
+
+&#x20;  levemente inclinado e ficaria preso em "caido". Custo: \~0,5 ponto.
+
+
+
+3\. Persistencia de 0,10 s, em segundos (nao em leituras).
+
+&#x20;  Assim nao depende de a IMU ser 50 Hz. O valor 0,10 s e uma escolha de
+
+&#x20;  prudencia (alarme falso pesa mais que atraso), nao de otimizacao: o ruido
+
+&#x20;  nao decide o valor. Custa +0,04 s em relacao a 0,06 s.
+
+
+
+Entregavel: graficos/desafio2\_comparacao.png (tempo para detectar x alarmes
+
+falsos). O kit varia AMOSTRAS; o angulo varia o limite de entrada.
+
+\- Kit: so reduz os alarmes com 20 ou mais amostras (+0,26 s), e esbarroes de
+
+&#x20; 1 s ainda o enganam (27 de 29 com 20 amostras).
+
+\- Angulo: entre 55 e 60 graus, 0 alarmes com +0,07 a +0,10 s. Abaixo de 50
+
+&#x20; graus os alarmes disparam.
+
+\- Escolhi 60 graus pelo enunciado, nao pelo ponto onde a curva quebra.
+
+
+
+Confiabilidade da curva (comentario pedido no enunciado):
+
+\- Sao so 6 quedas em 3 episodios.
+
+\- Os dados do kit nao tem nenhum alarme falso: com o kit, 0 alarmes em todos
+
+&#x20; os valores de AMOSTRAS (1 a 30). Sem simulacao nao da para comparar regras.
+
+\- Os esbarroes foram simulados por mim (pulso de +8 ou +12 m/s2 em ax, por 0,4
+
+&#x20; ou 1,0 s, com az inalterado). Isso favorece o angulo por construcao, e o
+
+&#x20; ponto onde a curva "quebra" depende dessas escolhas (mudou quando a
+
+&#x20; persistencia passou de 0,06 para 0,10 s). Vale como comparacao entre regras,
+
+&#x20; nao como medida do robo real.
+
+
+
+Robustez (testa\_robustez.py):
+
+\- Margem: com o robo em pe, |angulo| maximo = 28,5 graus (limite: 60).
+
+\- Taxa 50 / 25 / 10 Hz: acerto e alarmes iguais; atraso sobe (+0,06 / +0,08 /
+
+&#x20; +0,10 s com 0,06 s de persistencia): limitado pelo intervalo entre leituras.
+
+\- Ruido branco ate 3 m/s2: 0 alarmes, 6/6 quedas. Em 5 m/s2, \~0,2 alarme por
+
+&#x20; repeticao. O acerto por leitura cai com ruido (95,6% -> 93,9% em 3 m/s2);
+
+&#x20; hipotese nao testada: a saida aceita 1 unica leitura abaixo de 20 graus.
+
+
+
+Onde falha e premissas:
+
+\- Queda do ep. 3 (t = 40,34 s): rotulada caido\_costas, mas ax (-9,67) e gy
+
+&#x20; (+74) sao iguais as quedas para frente. Pela fisica, ax negativo e tombo para
+
+&#x20; frente. Nao ajustei o codigo a esse rotulo; ele custa 243 leituras (teto de
+
+&#x20; acerto \~97,1%).
+
+\- Premissas: eixos do enunciado (x frente, z cima, az \~ +9,8 em pe); IMU fixa
+
+&#x20; no tronco; se o robo terminar de levantar a mais de 20 graus, fica preso em
+
+&#x20; "caido" (nao ha tempo maximo).
+
+\- O angulo vem so do acelerometro; durante o tombo rapido a aceleracao
+
+&#x20; dinamica o torna aproximado. Nao uso o giroscopio.
 
