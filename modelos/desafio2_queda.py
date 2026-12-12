@@ -3,7 +3,7 @@ import math
 
 LIMITE_ANGULO = 60.0   # graus de inclinacao para ENTRAR em queda (definicao do enunciado)
 LIMITE_SAIDA = 20.0    # graus para SAIR da queda (tronco quase vertical, "terminou de levantar")
-PERSISTENCIA = 0.06    # segundos acima do limite antes de declarar queda (valor provisorio)
+PERSISTENCIA = 0.10    # segundos acima do limite antes de declarar queda (valor provisorio)
 TOLERANCIA = 1e-6      # evita erro de arredondamento ao comparar tempos
 
 
