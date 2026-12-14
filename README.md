@@ -320,6 +320,20 @@ Tipo escolhido: maquina de estados HIERARQUICA (HFSM) com dois grupos.
 
 
 
+cenário 1 (bola visível e longe, depois chega perto): OK
+
+cenário 2 (bola some por 4 s e volta): OK
+
+cenário 3 (queda de frente durante a caminhada): OK
+
+cenário 4 (queda de costas durante a busca): OK
+
+cenário 5 (depois de levantar, a bola já está visível): OK
+
+passos corretos: 100.0%
+
+
+
 \- Regra do grupo: queda != em\_pe leva a RECUPERACAO a partir de qualquer
 
 &#x20; estado. Esta escrita uma vez so.
